@@ -14,7 +14,7 @@ function AuthLayout({ children }) {
         </div>
 
         {/* RIGHT: the picture (hidden on small phones) */}
-        <div className="hidden md:block relative min-h-[560px] rounded-2xl overflow-hidden bg-darkblue">
+        <div className="hidden md:block relative min-h-\[560px\] rounded-2xl overflow-hidden bg-darkblue">
           <Picture />
 
           {/* Text on top of the picture */}
