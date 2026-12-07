@@ -1,17 +1,7 @@
-import Slidebar from "../components/Slidebar";
-
+// The sidebar and top bar come from DashboardLayout,
+// so this file only has what is inside the page.
 function Tasks() {
-  return (
-    <div className="flex min-h-screen bg-slate-50 font-sans">
-      {/* Left menu */}
-      <Slidebar />
-
-      {/* Main area */}
-      <main className="flex-1 min-w-0 p-8">
-        <h1 className="text-3xl font-bold text-darkblue">Tasks</h1>
-      </main>
-    </div>
-  );
+  return <h1 className="text-3xl font-bold text-darkblue">Tasks</h1>;
 }
 
 export default Tasks;

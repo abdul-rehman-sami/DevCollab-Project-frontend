@@ -18,7 +18,7 @@ function Login() {
   const [error, setError] = useState("");
 
   // Runs when the user clicks "Sign in"
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault(); // stop the page from reloading
 
     // 1. Check that both fields are filled
@@ -33,12 +33,29 @@ function Login() {
       return;
     }
 
-    // 3. Everything is fine
+    // 3. Send email and password to the backend
     setError("");
 
-    // TODO: send email and password to the backend here.
-    // For now we just go to the dashboard.
-    navigate("/dashboard");
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      // 4. If the backend says no, show its message
+      if (!response.ok) {
+        setError(data.message);
+        return;
+      }
+
+      // 5. Logged in! The backend saved the token in a cookie.
+      navigate("/home");
+    } catch {
+      setError("Can't reach the server. Is the backend running?");
+    }
   }
 
   // Same style for every input box
@@ -113,14 +130,6 @@ function Login() {
         Don't have an account?{" "}
         <Link to="/register" className="font-semibold text-darkblue">
           Create an account
-        </Link>
-      </p>
-
-      {/* TEMPORARY: skip login and go straight to the dashboard.
-          Remove this when real login is ready. */}
-      <p className="mt-4 text-center text-sm">
-        <Link to="/dashboard" className="text-slate-400 underline hover:text-darkblue">
-          Go to dashboard
         </Link>
       </p>
     </AuthLayout>

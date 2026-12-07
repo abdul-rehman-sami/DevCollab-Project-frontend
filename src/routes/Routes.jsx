@@ -1,7 +1,10 @@
 import { Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./Protectedroutes";
+import DashboardLayout from "../layout/DashboardLayout";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
-import Dashboard from "../pages/Dashboard";
+import Home from "../pages/Home";
+import Workspace from "../pages/Workspace";
 import Tasks from "../pages/Tasks";
 import Schedule from "../pages/Schedule";
 import Chat from "../pages/Chat";
@@ -9,15 +12,21 @@ import Chat from "../pages/Chat";
 function AppRoutes() {
     return (
         <Routes>
-            {/* Authentication Routes */}
+            {/* Public pages: anyone can see them */}
             <Route path="/" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-            {/* App pages (they all have the sidebar) */}
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/tasks" element={<Tasks />} />
-            <Route path="/schedule" element={<Schedule />} />
-            <Route path="/chat" element={<Chat />} />
+            {/* Protected pages: only logged-in users can see them */}
+            <Route element={<ProtectedRoute />}>
+                {/* All these pages share the sidebar and the header */}
+                <Route element={<DashboardLayout />}>
+                    <Route path="/home" element={<Home />} />
+                    <Route path="/workspace" element={<Workspace />} />
+                    <Route path="/tasks" element={<Tasks />} />
+                    <Route path="/schedule" element={<Schedule />} />
+                    <Route path="/chat" element={<Chat />} />
+                </Route>
+            </Route>
         </Routes>
     );
 }

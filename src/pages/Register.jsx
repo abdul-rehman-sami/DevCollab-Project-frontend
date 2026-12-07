@@ -20,7 +20,7 @@ function Register() {
   const [error, setError] = useState("");
 
   // Runs when the user clicks "Create account"
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault(); // stop the page from reloading
 
     // 1. Check that all fields are filled
@@ -47,12 +47,29 @@ function Register() {
       return;
     }
 
-    // 5. Everything is fine
+    // 5. Send the details to the backend, which saves them in the database
     setError("");
 
-    // TODO: send name, email and password to the backend here.
-    // For now we just go back to the login page.
-    navigate("/");
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await response.json();
+
+      // 6. If the backend says no (for example: email already used), show its message
+      if (!response.ok) {
+        setError(data.message);
+        return;
+      }
+
+      // 7. Account created and logged in! The backend saved the token in a cookie.
+      navigate("/home");
+    } catch {
+      setError("Can't reach the server. Is the backend running?");
+    }
   }
 
   // Same style for every input box
