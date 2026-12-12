@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
 // A pop-up form to create a new workspace OR edit one.
@@ -12,16 +12,66 @@ function WorkspaceForm({ workspace, onClose, onSaved }) {
   // Form values. When editing, start with the workspace's current values.
   const [title, setTitle] = useState(isEditing ? workspace.title : "");
   const [description, setDescription] = useState(isEditing ? workspace.description : "");
-  const [assignedTo, setAssignedTo] = useState(isEditing ? workspace.assignedTo : "");
   const [priority, setPriority] = useState(isEditing ? workspace.priority : "Medium");
-  const [status, setStatus] = useState(isEditing ? workspace.status : "To Do");
+  // Workspaces saved before "To Do"/"Done" were dropped fall back to "In Progress"
+  const [status, setStatus] = useState(
+    isEditing && workspace.status === "Completed" ? "Completed" : "In Progress"
+  );
   // The date input needs "2026-12-20", so we keep only the first 10 letters of the saved date
   const [dueDate, setDueDate] = useState(
     isEditing && workspace.dueDate ? workspace.dueDate.slice(0, 10) : ""
   );
 
+  // Every member that can be added, and which ones are picked (by id)
+  const [allMembers, setAllMembers] = useState([]);
+  const [selectedMembers, setSelectedMembers] = useState(
+    isEditing ? workspace.members.map((member) => member._id) : []
+  );
+
+  // What's typed in the member search box
+  const [memberSearch, setMemberSearch] = useState("");
+
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false); // true while waiting for the backend
+
+  // Load the list of members once, to search through
+  useEffect(() => {
+    async function loadMembers() {
+      try {
+        const response = await fetch("/api/members");
+        const data = await response.json();
+
+        if (response.ok) {
+          setAllMembers(data.members);
+        }
+      } catch {
+        // Backend not reachable: just show no search results
+      }
+    }
+
+    loadMembers();
+  }, []);
+
+  // Members matching the search box, minus the ones already added
+  const searchResults =
+    memberSearch.trim() === ""
+      ? []
+      : allMembers.filter(
+          (member) =>
+            !selectedMembers.includes(member._id) &&
+            (member.name.toLowerCase().includes(memberSearch.toLowerCase()) ||
+              member.email.toLowerCase().includes(memberSearch.toLowerCase()))
+        );
+
+  // Add a member from the search results, and remove one that was added by mistake
+  function addMember(memberId) {
+    setSelectedMembers([...selectedMembers, memberId]);
+    setMemberSearch("");
+  }
+
+  function removeMember(memberId) {
+    setSelectedMembers(selectedMembers.filter((id) => id !== memberId));
+  }
 
   // Runs when the user clicks "Create" or "Save"
   async function handleSubmit(event) {
@@ -46,7 +96,14 @@ function WorkspaceForm({ workspace, onClose, onSaved }) {
       const response = await fetch(url, {
         method: method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, assignedTo, priority, status, dueDate }),
+        body: JSON.stringify({
+          title,
+          description,
+          priority,
+          status,
+          dueDate,
+          members: selectedMembers,
+        }),
       });
 
       const data = await response.json();
@@ -75,7 +132,7 @@ function WorkspaceForm({ workspace, onClose, onSaved }) {
     // Dark see-through background over the whole page
     <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/40">
       {/* White box */}
-      <div className="w-full max-w-lg max-h-full overflow-y-auto p-6 bg-white rounded-2xl shadow-2xl">
+      <div className="w-full max-w-2xl max-h-full overflow-y-auto p-6 bg-white rounded-2xl shadow-2xl">
         {/* Heading + close button */}
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-semibold text-darkblue">
@@ -117,17 +174,74 @@ function WorkspaceForm({ workspace, onClose, onSaved }) {
             />
           </div>
 
-          {/* Assigned to */}
+          {/* Members: search by name or email, then add from the results */}
           <div>
-            <label htmlFor="assignedTo" className={labelStyle}>Assigned To</label>
-            <input
-              id="assignedTo"
-              type="text"
-              placeholder="Developer's name"
-              value={assignedTo}
-              onChange={(event) => setAssignedTo(event.target.value)}
-              className={inputStyle}
-            />
+            <label htmlFor="memberSearch" className={labelStyle}>Members</label>
+            <div className="relative">
+              <input
+                id="memberSearch"
+                type="text"
+                placeholder="Search by name or email"
+                value={memberSearch}
+                onChange={(event) => setMemberSearch(event.target.value)}
+                className={inputStyle}
+              />
+
+              {/* Matching members, click one to add it */}
+              {searchResults.length > 0 && (
+                <div className="absolute z-10 w-full mt-1 max-h-40 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg">
+                  {searchResults.map((member) => (
+                    <button
+                      key={member._id}
+                      type="button"
+                      onClick={() => addMember(member._id)}
+                      className="flex items-center gap-3 w-full px-3 py-2 text-left hover:bg-slate-50 cursor-pointer"
+                    >
+                      <span className="w-8 h-8 shrink-0 flex items-center justify-center text-xs font-semibold bg-darkblue text-sapling rounded-full">
+                        {member.name.charAt(0).toUpperCase()}
+                      </span>
+                      <span className="min-w-0">
+                        <p className="text-sm text-darkblue truncate">{member.name}</p>
+                        <p className="text-xs text-slate-400 truncate">{member.email}</p>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Added members, shown below the search bar */}
+            {selectedMembers.length > 0 && (
+              <div className="mt-2 space-y-2">
+                {selectedMembers.map((memberId) => {
+                  const member = allMembers.find((m) => m._id === memberId);
+                  if (!member) return null;
+
+                  return (
+                    <div
+                      key={memberId}
+                      className="flex items-center gap-3 px-3 py-2 bg-sapling/40 rounded-lg"
+                    >
+                      <span className="w-9 h-9 shrink-0 flex items-center justify-center text-xs font-semibold bg-darkblue text-sapling rounded-full">
+                        {member.name.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-darkblue truncate">{member.name}</p>
+                        <p className="text-xs text-slate-500 truncate">{member.email}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeMember(memberId)}
+                        className="p-1.5 text-slate-500 rounded-lg hover:bg-white/60 cursor-pointer"
+                        aria-label={`Remove ${member.name}`}
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Priority + Status side by side */}
@@ -154,9 +268,8 @@ function WorkspaceForm({ workspace, onClose, onSaved }) {
                 onChange={(event) => setStatus(event.target.value)}
                 className={inputStyle}
               >
-                <option>To Do</option>
                 <option>In Progress</option>
-                <option>Done</option>
+                <option>Completed</option>
               </select>
             </div>
           </div>

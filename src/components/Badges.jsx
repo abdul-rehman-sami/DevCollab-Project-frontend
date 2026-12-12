@@ -11,9 +11,21 @@ const priorityFlagColors = {
   Low: "text-emerald-500",
 };
 
+// Text colour for each status
+const statusColors = {
+  "To Do": "text-red-600",
+  "In Progress": "text-blue-600",
+  Done: "text-emerald-600",
+  Completed: "text-emerald-600",
+};
+
 // Status label, e.g.  In Progress
 export function StatusBadge({ status }) {
-  return <span className={badgeStyle}>{status}</span>;
+  return (
+    <span className={"inline-flex items-center text-sm font-bold " + statusColors[status]}>
+      {status}
+    </span>
+  );
 }
 
 // Priority label, e.g.  ⚑ Medium

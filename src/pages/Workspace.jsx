@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { Plus } from "lucide-react";
 import Workspacecard from "../components/Workspacecard";
 import WorkspaceForm from "../components/WorkspaceForm";
@@ -7,7 +8,14 @@ import WorkspaceDetails from "../components/WorkspaceDetails";
 // The sidebar and top bar come from DashboardLayout,
 // so this file only has what is inside the page.
 function Workspace() {
-  // All workspaces of the logged-in user
+  const navigate = useNavigate();
+
+  // The logged-in user, passed down from DashboardLayout.
+  // Only an owner can create, edit or delete workspaces.
+  const user = useOutletContext();
+  const isOwner = user.role === "owner";
+
+  // Every workspace the user created or was added to
   const [workspaces, setWorkspaces] = useState([]);
 
   // true while loading them from the backend
@@ -79,18 +87,21 @@ function Workspace() {
   }
 
   return (
-    <div>
+    <div >
       {/* Page title + "New Workspace" button */}
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-3xl font-bold text-darkblue">Workspace</h1>
 
-        <button
-          onClick={() => setShowCreateForm(true)}
-          className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-sapling bg-darkblue rounded-xl hover:opacity-90 cursor-pointer"
-        >
-          <Plus size={18} />
-          New Workspace
-        </button>
+        {/* Only an owner can create a workspace */}
+        {isOwner && (
+          <button
+            onClick={() => setShowCreateForm(true)}
+            className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-sapling bg-darkblue rounded-xl hover:opacity-90 cursor-pointer"
+          >
+            <Plus size={18} />
+            New Workspace
+          </button>
+        )}
       </div>
 
       {/* 1. Loading */}
@@ -111,9 +122,10 @@ function Workspace() {
             <Workspacecard
               key={workspace._id}
               workspace={workspace}
+              onOpen={() => navigate(`/workspace/${workspace._id}/tasks`)}
               onView={() => setViewing(workspace)}
-              onEdit={() => setEditing(workspace)}
-              onDelete={() => handleDelete(workspace)}
+              onEdit={isOwner ? () => setEditing(workspace) : undefined}
+              onDelete={isOwner ? () => handleDelete(workspace) : undefined}
             />
           ))}
         </div>
@@ -140,11 +152,15 @@ function Workspace() {
         <WorkspaceDetails
           workspace={viewing}
           onClose={() => setViewing(null)}
-          onEdit={() => {
-            setEditing(viewing); // open the edit form...
-            setViewing(null); // ...and close the details
-          }}
-          onDelete={() => handleDelete(viewing)}
+          onEdit={
+            isOwner
+              ? () => {
+                  setEditing(viewing); // open the edit form...
+                  setViewing(null); // ...and close the details
+                }
+              : undefined
+          }
+          onDelete={isOwner ? () => handleDelete(viewing) : undefined}
         />
       )}
     </div>

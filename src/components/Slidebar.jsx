@@ -2,9 +2,9 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   House,
   Briefcase,
-  ClipboardList,
   Calendar,
   MessageCircle,
+  Users,
   LogOut,
   X,
 } from "lucide-react";
@@ -13,9 +13,9 @@ import {
 const menuLinks = [
   { name: "Home", icon: House, path: "/home" },
   { name: "Workspace", icon: Briefcase, path: "/workspace" },
-  { name: "Tasks", icon: ClipboardList, path: "/tasks" },
   { name: "Schedule", icon: Calendar, path: "/schedule" },
   { name: "Chat", icon: MessageCircle, path: "/chat" },
+  { name: "Members", icon: Users, path: "/members" },
 ];
 
 // The white menu on the left.

@@ -7,14 +7,14 @@ function AuthLayout({ children }) {
     // Cream page background
     <div className="min-h-screen flex items-center justify-center p-5 bg-sapling font-sans">
       {/* Big white card, split into 2 columns on medium screens and up */}
-      <div className="w-full max-w-5xl grid md:grid-cols-2 bg-stone-50 rounded-3xl shadow-2xl p-3">
+      <div className="w-full max-w-5xl grid md:grid-cols-2 bg-stone-50 rounded-3xl shadow-2xl p-3 md:h-[650px]">
         {/* LEFT: the form */}
         <div className="flex items-center justify-center px-6 py-10 sm:px-12">
           <div className="w-full max-w-sm">{children}</div>
         </div>
 
         {/* RIGHT: the picture (hidden on small phones) */}
-        <div className="hidden md:block relative min-h-\[560px\] rounded-2xl overflow-hidden bg-darkblue">
+        <div className="hidden md:block relative h-full rounded-2xl overflow-hidden bg-darkblue">
           <Picture />
 
           {/* Text on top of the picture */}

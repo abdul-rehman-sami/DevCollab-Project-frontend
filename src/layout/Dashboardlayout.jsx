@@ -18,13 +18,6 @@ function DashboardLayout() {
   // First name only, e.g. "Ali Khan" -> "Ali"
   const firstName = user.name.split(" ")[0];
 
-  // Today's date, e.g. "Monday, 7 December"
-  const today = new Date().toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans">
       {/* ---------- SIDEBAR ---------- */}
@@ -52,10 +45,7 @@ function DashboardLayout() {
           </button>
 
           {/* Greeting */}
-          <div>
-            <p className="text-lg font-semibold text-darkblue">Welcome back, {firstName}!</p>
-            <p className="text-xs text-slate-400">{today}</p>
-          </div>
+          <p className="text-lg font-semibold text-darkblue">Welcome, {firstName}!</p>
 
           {/* Right side of the header: profile icon */}
           <div className="ml-auto">
@@ -64,8 +54,9 @@ function DashboardLayout() {
         </header>
 
         {/* ---------- PAGE (Home, Workspace, Tasks, ...) ---------- */}
+        {/* context={user} passes the logged-in user down to the page too */}
         <main className="p-4 sm:p-8">
-          <Outlet />
+          <Outlet context={user} />
         </main>
       </div>
     </div>

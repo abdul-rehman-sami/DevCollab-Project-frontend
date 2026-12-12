@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { /* Link, */ useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
-import SocialButtons from "../components/SocialButtons";
 
 function Login() {
   const navigate = useNavigate();
@@ -102,13 +101,6 @@ function Login() {
           </button>
         </div>
 
-        {/* Forgot password link */}
-        <div className="text-right">
-          <a href="#" className="text-xs text-slate-500 hover:text-darkblue">
-            Forgot password?
-          </a>
-        </div>
-
         {/* Error message (only shows when there is an error) */}
         {error && (
           <p className="p-2.5 text-sm text-red-600 bg-red-50 rounded-xl">{error}</p>
@@ -123,15 +115,13 @@ function Login() {
         </button>
       </form>
 
-      <SocialButtons />
-
-      {/* Link to the register page */}
-      <p className="mt-8 text-center text-sm text-slate-500">
+      {/* Sign up is turned off: only existing users can log in. */}
+      {/* <p className="mt-8 text-center text-sm text-slate-500">
         Don't have an account?{" "}
         <Link to="/register" className="font-semibold text-darkblue">
           Create an account
         </Link>
-      </p>
+      </p> */}
     </AuthLayout>
   );
 }
