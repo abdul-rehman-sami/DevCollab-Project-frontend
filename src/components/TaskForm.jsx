@@ -6,9 +6,14 @@ import { X } from "lucide-react";
 //   task                -> (optional) the task to edit. Leave it out to create a new one.
 //   onClose()           -> called when the user clicks Cancel or X
 //   onSaved(task)        -> called after the backend saved it
-function TaskForm({ workspaceId, task, onClose, onSaved }) {
+//   isOwner             -> false for a member, who can only change the status
+function TaskForm({ workspaceId, task, onClose, onSaved, isOwner = true }) {
   // Are we editing? (true if a task was given)
   const isEditing = task !== undefined;
+
+  // A member editing a task may only touch the status.
+  // Everything else is shown, but locked.
+  const statusOnly = isEditing && !isOwner;
 
   // Form values. When editing, start with the task's current values.
   const [title, setTitle] = useState(isEditing ? task.title : "");
@@ -60,8 +65,11 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
     loadPeople();
   }, [workspaceId]);
 
-  // The person this task is given to right now (or undefined)
-  const assignee = people.find((person) => person._id === assignedTo);
+  // The person this task is given to right now (or undefined).
+  // A member isn't picking anyone, so just show what the task already has.
+  const assignee = statusOnly
+    ? task.assignedTo || undefined
+    : people.find((person) => person._id === assignedTo);
 
   // People matching the search box
   const searchResults =
@@ -77,8 +85,8 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
   async function handleSubmit(event) {
     event.preventDefault(); // stop the page from reloading
 
-    // 1. Title must be filled
-    if (title.trim() === "") {
+    // 1. Title must be filled (a member isn't changing it)
+    if (!statusOnly && title.trim() === "") {
       setError("Please enter a title.");
       return;
     }
@@ -96,15 +104,21 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
       const response = await fetch(url, {
         method: method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          description,
-          assignedTo,
-          priority,
-          status,
-          dueDate,
-          workspaceId,
-        }),
+        // A member sends the status on its own: the backend ignores
+        // anything else they send, so there is no point sending it.
+        body: JSON.stringify(
+          statusOnly
+            ? { status }
+            : {
+                title,
+                description,
+                assignedTo,
+                priority,
+                status,
+                dueDate,
+                workspaceId,
+              }
+        ),
       });
 
       const data = await response.json();
@@ -126,7 +140,7 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
 
   // Same style for every input box
   const inputStyle =
-    "w-full px-3 py-2.5 text-sm text-darkblue bg-white border border-slate-200 rounded-lg outline-none focus:border-darkblue";
+    "w-full px-3 py-2.5 text-sm text-darkblue bg-white border border-slate-200 rounded-lg outline-none focus:border-darkblue disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed";
   const labelStyle = "block mb-1.5 text-sm font-medium text-slate-700";
 
   return (
@@ -137,7 +151,7 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
         {/* Heading + close button */}
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-semibold text-darkblue">
-            {isEditing ? "Edit Task" : "New Task"}
+            {statusOnly ? "Update Status" : isEditing ? "Edit Task" : "New Task"}
           </h2>
           <button
             onClick={onClose}
@@ -149,6 +163,14 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Why most of the form is greyed out, for a member */}
+          {statusOnly && (
+            <p className="p-2.5 text-sm text-slate-600 bg-slate-50 rounded-lg">
+              You can change the status of this task. Only an owner can change
+              the other details.
+            </p>
+          )}
+
           {/* Title */}
           <div>
             <label htmlFor="title" className={labelStyle}>Title</label>
@@ -159,6 +181,7 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               className={inputStyle}
+              disabled={statusOnly}
             />
           </div>
 
@@ -172,6 +195,7 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               className={inputStyle}
+              disabled={statusOnly}
             />
           </div>
 
@@ -189,15 +213,23 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
                   <p className="text-sm font-medium text-darkblue truncate">{assignee.name}</p>
                   <p className="text-xs text-slate-500 truncate">{assignee.email}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setAssignedTo("")}
-                  className="p-1.5 text-slate-500 rounded-lg hover:bg-white/60 cursor-pointer"
-                  aria-label={`Unassign ${assignee.name}`}
-                >
-                  <X size={16} />
-                </button>
+                {/* A member can't change who the task is given to */}
+                {!statusOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setAssignedTo("")}
+                    className="p-1.5 text-slate-500 rounded-lg hover:bg-white/60 cursor-pointer"
+                    aria-label={`Unassign ${assignee.name}`}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
               </div>
+            ) : statusOnly ? (
+              // A member can't give the task to anyone
+              <p className="px-3 py-2.5 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-lg">
+                Not assigned
+              </p>
             ) : (
               <div className="relative">
                 <input
@@ -246,6 +278,7 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
                 value={priority}
                 onChange={(event) => setPriority(event.target.value)}
                 className={inputStyle}
+                disabled={statusOnly}
               >
                 <option>High</option>
                 <option>Medium</option>
@@ -277,6 +310,7 @@ function TaskForm({ workspaceId, task, onClose, onSaved }) {
               value={dueDate}
               onChange={(event) => setDueDate(event.target.value)}
               className={inputStyle}
+              disabled={statusOnly}
             />
           </div>
 

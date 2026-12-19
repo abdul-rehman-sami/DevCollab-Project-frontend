@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useOutletContext } from "react-router-dom";
 import { ArrowLeft, Info, Plus } from "lucide-react";
 import Taskcard from "../../components/Taskcard";
 import TaskForm from "../../components/TaskForm";
 import TaskDetails from "../../components/TaskDetails";
 import WorkspaceDetails from "../../components/WorkspaceDetails";
+import TaskFilters from "../../components/TaskFilters";
+import { noFilters, matchesFilters } from "../../utils/workspaceHelpers";
 
 // The sidebar and top bar come from DashboardLayout,
 // so this file only has what is inside the page.
@@ -12,6 +14,12 @@ import WorkspaceDetails from "../../components/WorkspaceDetails";
 function Tasks() {
   const { workspaceId } = useParams();
   const navigate = useNavigate();
+
+  // The logged-in user, passed down from DashboardLayout.
+  // A member can only change a task's status, not its other details.
+  // Deleting a task is open to everyone in the workspace.
+  const user = useOutletContext();
+  const isOwner = user.role === "owner";
 
   // The workspace these tasks belong to (used for the page title)
   const [workspace, setWorkspace] = useState(null);
@@ -21,6 +29,9 @@ function Tasks() {
 
   // true while loading from the backend
   const [loading, setLoading] = useState(true);
+
+  // What the filter bar is set to: search words, status, priority, assignee
+  const [filters, setFilters] = useState(noFilters);
 
   // Which pop-up is open?
   const [showCreateForm, setShowCreateForm] = useState(false); // "New Task" form
@@ -87,6 +98,31 @@ function Tasks() {
     }
   }
 
+  // The tasks that pass the filter bar: this is what the page shows
+  const visibleTasks = tasks.filter((task) => matchesFilters(task, filters));
+
+  // Everyone who can be picked in the filter bar's "Assigned to" drop-down:
+  // this workspace's members, plus anyone a task is still given to who has
+  // since been removed from it. The owner is left out of this list.
+  const owner = workspace ? workspace.createdBy : null;
+  const people = [];
+
+  // Add one person, unless they are the owner or already in the list
+  function addPerson(person) {
+    if (!person) return;
+    if (owner && person._id === owner._id) return;
+    if (people.some((other) => other._id === person._id)) return;
+
+    people.push(person);
+  }
+
+  (workspace && workspace.members ? workspace.members : []).forEach((member) =>
+    addPerson(member)
+  );
+  tasks.forEach((task) => addPerson(task.assignedTo));
+
+  people.sort((personA, personB) => personA.name.localeCompare(personB.name));
+
   return (
     <div>
       {/* Back to the workspaces list */}
@@ -136,6 +172,17 @@ function Tasks() {
         </div>
       </div>
 
+      {/* Search and filters: only useful once there is something to filter */}
+      {!loading && tasks.length > 0 && (
+        <TaskFilters
+          filters={filters}
+          onChange={setFilters}
+          people={people}
+          shown={visibleTasks.length}
+          total={tasks.length}
+        />
+      )}
+
       {/* 1. Loading */}
       {loading && <p className="mt-8 text-slate-400">Loading...</p>}
 
@@ -147,10 +194,23 @@ function Tasks() {
         </div>
       )}
 
-      {/* 3. The list of cards */}
-      {!loading && tasks.length > 0 && (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {tasks.map((task) => (
+      {/* 3. There are tasks, but none of them match the filters */}
+      {!loading && tasks.length > 0 && visibleTasks.length === 0 && (
+        <div className="mt-6 py-16 text-center border-2 border-dashed border-slate-200 rounded-2xl">
+          <p className="text-slate-500">No tasks match these filters.</p>
+          <button
+            onClick={() => setFilters(noFilters)}
+            className="mt-3 px-4 py-2 text-sm font-medium text-sapling bg-darkblue rounded-lg hover:opacity-90 cursor-pointer"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
+      {/* 4. The list of cards */}
+      {!loading && visibleTasks.length > 0 && (
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {visibleTasks.map((task) => (
             <Taskcard
               key={task._id}
               task={task}
@@ -178,6 +238,7 @@ function Tasks() {
         <TaskForm
           workspaceId={workspaceId}
           task={editing}
+          isOwner={isOwner}
           onClose={() => setEditing(null)}
           onSaved={handleUpdated}
         />

@@ -7,7 +7,6 @@ import Login from "../pages/Login";
 import Home from "../pages/Home";
 import Workspace from "../pages/Workspace";
 import Tasks from "../pages/workspace/Tasks";
-import Schedule from "../pages/Schedule";
 import Chat from "../pages/Chat";
 import Members from "../pages/Members";
 
@@ -25,7 +24,6 @@ function AppRoutes() {
                     <Route path="/home" element={<Home />} />
                     <Route path="/workspace" element={<Workspace />} />
                     <Route path="/workspace/:workspaceId/tasks" element={<Tasks />} />
-                    <Route path="/schedule" element={<Schedule />} />
                     <Route path="/chat" element={<Chat />} />
                     <Route path="/members" element={<Members />} />
                 </Route>

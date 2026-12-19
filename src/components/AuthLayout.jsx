@@ -4,10 +4,11 @@
 
 function AuthLayout({ children }) {
   return (
-    // Cream page background
-    <div className="min-h-screen flex items-center justify-center p-5 bg-sapling font-sans">
+    // Plain white page background
+    <div className="min-h-screen flex items-center justify-center p-5 bg-white font-sans">
       {/* Big white card, split into 2 columns on medium screens and up */}
-      <div className="w-full max-w-5xl grid md:grid-cols-2 bg-stone-50 rounded-3xl shadow-2xl p-3 md:h-[650px]">
+      {/* The shadow has no offset, so it shows evenly on all 4 sides */}
+      <div className="w-full max-w-5xl grid md:grid-cols-2 bg-stone-50 rounded-3xl shadow-[0_0_45px_rgba(39,66,69,0.20)] p-3 md:h-[650px]">
         {/* LEFT: the form */}
         <div className="flex items-center justify-center px-6 py-10 sm:px-12">
           <div className="w-full max-w-sm">{children}</div>

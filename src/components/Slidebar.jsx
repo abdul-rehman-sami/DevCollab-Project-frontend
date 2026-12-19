@@ -1,11 +1,9 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import {
   House,
   Briefcase,
-  Calendar,
   MessageCircle,
   Users,
-  LogOut,
   X,
 } from "lucide-react";
 
@@ -13,7 +11,6 @@ import {
 const menuLinks = [
   { name: "Home", icon: House, path: "/home" },
   { name: "Workspace", icon: Briefcase, path: "/workspace" },
-  { name: "Schedule", icon: Calendar, path: "/schedule" },
   { name: "Chat", icon: MessageCircle, path: "/chat" },
   { name: "Members", icon: Users, path: "/members" },
 ];
@@ -21,14 +18,6 @@ const menuLinks = [
 // The white menu on the left.
 // "open" and "onClose" are only used on phones, where the menu slides in and out.
 function Slidebar({ open, onClose }) {
-  const navigate = useNavigate();
-
-  // Log out: ask the backend to delete the token cookie, then go to the login page
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    navigate("/");
-  }
-
   return (
     <aside
       className={
@@ -42,11 +31,11 @@ function Slidebar({ open, onClose }) {
       {/* Logo + close button (close button only on phones).
           h-18 = same height as the header, so the menu lines up with the page title. */}
       <div className="h-18 shrink-0 flex items-center justify-between px-2">
-        <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 flex items-center justify-center bg-darkblue text-sapling font-bold rounded-lg">
+        <div className="flex items-center gap-3">
+          <span className="w-11 h-11 flex items-center justify-center text-xl text-sapling font-bold bg-darkblue rounded-xl">
             D
           </span>
-          <span className="text-lg font-semibold text-darkblue">DevCollab</span>
+          <span className="text-xl font-bold text-darkblue">DevCollab</span>
         </div>
 
         <button
@@ -77,15 +66,6 @@ function Slidebar({ open, onClose }) {
           </NavLink>
         ))}
       </nav>
-
-      {/* Log out, pushed to the bottom with mt-auto */}
-      <button
-        onClick={handleLogout}
-        className="mt-auto flex items-center gap-3 px-4 py-2.5 text-base font-medium text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
-      >
-        <LogOut size={20} />
-        Log out
-      </button>
     </aside>
   );
 }

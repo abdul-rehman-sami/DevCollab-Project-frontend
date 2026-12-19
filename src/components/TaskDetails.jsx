@@ -1,10 +1,11 @@
-import { X, CalendarDays, Clock, Pencil, Trash2 } from "lucide-react";
+import { X, CalendarDays, Clock, UserPlus, Pencil, Trash2 } from "lucide-react";
 import { formatDate } from "../utils/workspaceHelpers";
 import { StatusBadge, PriorityBadge } from "./Badges";
 
 // A pop-up that shows all the details of one task.
 //   task -> the task to show
-//   onClose(), onEdit(), onDelete() -> called when a button is clicked
+//   onClose(), onEdit(), onDelete() -> called when a button is clicked.
+//   Leave onDelete out to hide the Delete button.
 function TaskDetails({ task, onClose, onEdit, onDelete }) {
   return (
     // Dark see-through background over the whole page
@@ -34,7 +35,7 @@ function TaskDetails({ task, onClose, onEdit, onDelete }) {
           {task.description || "No description."}
         </p>
 
-        {/* Dates */}
+        {/* Dates, and who made the task */}
         <div className="mt-6 space-y-3 text-sm text-slate-600">
           <p className="flex items-center gap-2">
             <CalendarDays size={16} className="text-slate-400" />
@@ -45,6 +46,20 @@ function TaskDetails({ task, onClose, onEdit, onDelete }) {
             <Clock size={16} className="text-slate-400" />
             <span className="w-24 text-slate-400">Created</span>
             {formatDate(task.createdAt)}
+          </p>
+          <p className="flex items-start gap-2">
+            <UserPlus size={16} className="mt-0.5 shrink-0 text-slate-400" />
+            <span className="w-24 shrink-0 text-slate-400">Created by</span>
+            {task.createdBy ? (
+              <span className="min-w-0">
+                <span className="block truncate">{task.createdBy.name}</span>
+                <span className="block text-xs text-slate-400 truncate">
+                  {task.createdBy.email}
+                </span>
+              </span>
+            ) : (
+              <span>Unknown</span>
+            )}
           </p>
         </div>
 
@@ -69,13 +84,15 @@ function TaskDetails({ task, onClose, onEdit, onDelete }) {
 
         {/* Buttons */}
         <div className="mt-8 flex justify-end gap-3">
-          <button
-            onClick={onDelete}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
-          >
-            <Trash2 size={16} />
-            Delete
-          </button>
+          {onDelete && (
+            <button
+              onClick={onDelete}
+              className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+            >
+              <Trash2 size={16} />
+              Delete
+            </button>
+          )}
           <button
             onClick={onEdit}
             className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-sapling bg-darkblue rounded-lg hover:opacity-90 cursor-pointer"

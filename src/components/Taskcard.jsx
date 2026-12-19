@@ -1,11 +1,12 @@
-import { CalendarDays, User, Pencil, Trash2 } from "lucide-react";
+import { CalendarDays, User, UserPlus, Pencil, Trash2 } from "lucide-react";
 import { formatDate } from "../utils/workspaceHelpers";
 import { StatusBadge, PriorityBadge } from "./Badges";
 
 // One task shown as a card, with Edit and Delete buttons.
 // Clicking the card itself opens the task's full details.
-//   task -> { title, description, assignedTo, priority, status, dueDate }
-//   onOpen(), onEdit(), onDelete() -> called when a button is clicked
+//   task -> { title, description, assignedTo, priority, status, dueDate, createdBy }
+//   onOpen(), onEdit(), onDelete() -> called when a button is clicked.
+//   Leave onDelete out to hide the Delete button.
 function Taskcard({ task, onOpen, onEdit, onDelete }) {
   // Same style for the 2 small buttons
   const iconButton = "p-1.5 text-slate-400 rounded-lg hover:bg-slate-100 cursor-pointer";
@@ -35,9 +36,11 @@ function Taskcard({ task, onOpen, onEdit, onDelete }) {
           <button onClick={stopAnd(onEdit)} className={iconButton + " hover:text-darkblue"} aria-label="Edit">
             <Pencil size={17} />
           </button>
-          <button onClick={stopAnd(onDelete)} className={iconButton + " hover:text-red-600"} aria-label="Delete">
-            <Trash2 size={17} />
-          </button>
+          {onDelete && (
+            <button onClick={stopAnd(onDelete)} className={iconButton + " hover:text-red-600"} aria-label="Delete">
+              <Trash2 size={17} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -59,6 +62,12 @@ function Taskcard({ task, onOpen, onEdit, onDelete }) {
           {formatDate(task.dueDate)}
         </span>
       </div>
+
+      {/* Who made this task */}
+      <p className="mt-2 pt-2 flex items-center gap-1.5 border-t border-slate-100 text-xs text-slate-400">
+        <UserPlus size={13} />
+        Created by {task.createdBy ? task.createdBy.name : "Unknown"}
+      </p>
     </div>
   );
 }
